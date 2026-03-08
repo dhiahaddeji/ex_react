@@ -4,55 +4,41 @@ import Property from "./Property"
 
 function Properties(){
 
-const [properties,setProperties]=useState([])
-const [min,setMin]=useState("")
-const [max,setMax]=useState("")
+const [properties,setProperties] = useState([])
+const [min,setMin] = useState("")
+const [max,setMax] = useState("")
 
 useEffect(()=>{
-
-getProperties()
-.then(res=>setProperties(res.data))
-
+  getProperties().then(res => setProperties(res.data))
 },[])
 
-const filtered = properties.filter(p => {
+const filtered = properties.filter((p) => {
 
-return(
-(min==="" || p.price >= min) &&
-(max==="" || p.price <= max)
-)
+const price = Number(p.price)
+
+const minPrice = min === "" ? 0 : Number(min)
+const maxPrice = max === "" ? Infinity : Number(max)
+
+return price >= minPrice && price <= maxPrice
 
 })
 
 return(
 
-<div className="container">
+<div>
 
-<h2 className="mt-3">Liste des propriétés</h2>
+<h2>Liste des propriétés</h2>
 
-<div className="d-flex gap-2 mb-3">
+<input placeholder="prix minimum" onChange={(e)=>setMin(e.target.value)}/>
+<input placeholder="prix maximum" onChange={(e)=>setMax(e.target.value)}/>
 
-<input
-className="form-control"
-placeholder="prix minimum"
-onChange={(e)=>setMin(e.target.value)}
-/>
+<div className="row">
 
-<input
-className="form-control"
-placeholder="prix maximum"
-onChange={(e)=>setMax(e.target.value)}
-/>
+{filtered.map((p)=>(
+<Property key={p.id} property={p}/>
+))}
 
 </div>
-
-{
-filtered.map(p =>(
-
-<Property key={p.id} property={p}/>
-
-))
-}
 
 </div>
 
